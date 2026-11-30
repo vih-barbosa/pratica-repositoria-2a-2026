@@ -1,10 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import {View,Text,StyleSheet, ScrollView,Image, ActivityIndicator,Linking,TouchableOpacity,
+
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Image,
+  ActivityIndicator,
+  Platform,
+  TouchableOpacity,
+  TextInput,
 } from 'react-native';
 
+import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 
+// ELEMENTOS DA GEOPOLÍTICA
 
 const valores = [
   {
@@ -33,6 +45,7 @@ const valores = [
   },
 ];
 
+// MAPA MUNDIAL
 
 const mapaHTML = `
 <!DOCTYPE html>
@@ -40,15 +53,11 @@ const mapaHTML = `
 <head>
   <meta charset="UTF-8">
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
 
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  />
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
   <style>
     html, body {
@@ -72,150 +81,232 @@ const mapaHTML = `
 
 <body>
 
-  <div id="map"></div>
+<div id="map"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <script>
-    // Inicializar mapa mundial
-    const map = L.map('map', {
-      zoomControl: true,
-      worldCopyJump: true
-    }).setView([0, 0], 2);
+<script>
 
-    // Camada padrão OpenStreetMap
-    const padrao = L.tileLayer(
-      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-      }
-    );
+  const map = L.map('map', {
+    zoomControl: true,
+    worldCopyJump: true
+  }).setView([0, 0], 2);
 
-    // Camada ciclística
-    const ciclista = L.tileLayer(
-      'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
-      {
-        maxZoom: 20,
-        attribution: '&copy; CyclOSM & OpenStreetMap contributors'
-      }
-    );
+  const padrao = L.tileLayer(
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }
+  );
 
-    // Camada humanitária
-    const humanitaria = L.tileLayer(
-      'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
-      {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors, HOT'
-      }
-    );
+  const ciclista = L.tileLayer(
+    'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
+    {
+      maxZoom: 20,
+      attribution: '&copy; CyclOSM'
+    }
+  );
 
-    // Adicionar camada padrão
-    padrao.addTo(map);
+  const humanitaria = L.tileLayer(
+    'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+    {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap HOT'
+    }
+  );
 
-    // Controle de camadas
-    const camadas = {
-      'Padrão': padrao,
-      'Ciclístico': ciclista,
-      'Humanitário': humanitaria
-    };
+  padrao.addTo(map);
 
-    L.control.layers(camadas).addTo(map);
+  L.control.layers({
+    'Padrão': padrao,
+    'Ciclístico': ciclista,
+    'Humanitário': humanitaria
+  }).addTo(map);
 
-    // Marcador do Brasil
-    L.marker([-14.235, -51.925])
+  const paises = [
+    {
+      nome: 'Brasil',
+      coordenadas: [-14.235, -51.925]
+    },
+    {
+      nome: 'Estados Unidos',
+      coordenadas: [37.0902, -95.7129]
+    },
+    {
+      nome: 'China',
+      coordenadas: [35.8617, 104.1954]
+    },
+    {
+      nome: 'Rússia',
+      coordenadas: [61.524, 105.3188]
+    },
+    {
+      nome: 'Reino Unido',
+      coordenadas: [55.3781, -3.436]
+    },
+    {
+      nome: 'Índia',
+      coordenadas: [20.5937, 78.9629]
+    }
+  ];
+
+  paises.forEach(function(pais) {
+    L.marker(pais.coordenadas)
       .addTo(map)
-      .bindPopup('<b>Brasil</b><br>América do Sul');
+      .bindPopup('<b>' + pais.nome + '</b>');
+  });
 
-    // Marcadores de países importantes
-    const paises = [
-      {
-        nome: 'Estados Unidos',
-        coordenadas: [37.0902, -95.7129]
-      },
-      {
-        nome: 'China',
-        coordenadas: [35.8617, 104.1954]
-      },
-      {
-        nome: 'Rússia',
-        coordenadas: [61.524, 105.3188]
-      },
-      {
-        nome: 'Reino Unido',
-        coordenadas: [55.3781, -3.436]
-      },
-      {
-        nome: 'Índia',
-        coordenadas: [20.5937, 78.9629]
-      }
-    ];
+  setTimeout(function() {
+    map.invalidateSize();
+  }, 300);
 
-    paises.forEach(function(pais) {
-      L.marker(pais.coordenadas)
-        .addTo(map)
-        .bindPopup('<b>' + pais.nome + '</b>');
-    });
-
-    // Ajustar mapa após carregar
-    setTimeout(function() {
-      map.invalidateSize();
-    }, 300);
-
-  </script>
+</script>
 
 </body>
 </html>
 `;
 
-/**
- * Página principal
-   */
 export default function Pagina3() {
+
+  // ESTADOS DAS NOTÍCIAS
 
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [erroNews, setErroNews] = useState(false);
 
-  // Buscar notícias da API GDELT
-  async function buscarGDELT(url) {
+  // ESTADOS DOS PAÍSES
+
+  const [paises, setPaises] = useState([]);
+  const [loadingPaises, setLoadingPaises] = useState(true);
+  const [erroPaises, setErroPaises] = useState(false);
+
+  const [busca, setBusca] = useState('');
+
+  // BUSCAR NOTÍCIAS GDELT
+
+  async function carregarNoticias() {
     try {
+      setLoading(true);
+      setErroNews(false);
+
+      const url =
+        'https://api.gdeltproject.org/api/v2/doc/doc' +
+        '?query=' + encodeURIComponent('geopolitics OR international relations OR global conflict') +
+        '&mode=ArtList' +
+        '&format=json' +
+        '&maxrecords=15' +
+        '&sort=HybridRel';
+
       const response = await fetch(url);
 
       if (!response.ok) {
-        throw new Error(`Erro HTTP ${response.status}`);
+        throw new Error('Erro ao buscar notícias');
       }
 
       const data = await response.json();
-      return data;
+
+      setNews(
+        Array.isArray(data.articles)
+          ? data.articles
+          : []
+      );
+
     } catch (error) {
-      console.error('Erro ao buscar dados do GDELT:', error);
-      throw error;
+      console.error('Erro GDELT:', error);
+      setErroNews(true);
+
+    } finally {
+      setLoading(false);
     }
   }
 
-  useEffect(() => {
-    async function carregarNoticias() {
-      try {
-        setLoading(true);
-        setErroNews(false);
+  // BUSCAR PAÍSES REST COUNTRIES
 
-        const url =
-          'https://api.gdeltproject.org/api/v2/doc/doc' +
-          '?query=geopolitics&mode=ArtList&format=json&maxrecords=10&sort=HybridRel';
+  async function carregarPaises() {
+    try {
+      setLoadingPaises(true);
+      setErroPaises(false);
 
-        const data = await buscarGDELT(url);
-        setNews(Array.isArray(data.articles) ? data.articles : []);
-      } catch (error) {
-        setErroNews(true);
-      } finally {
-        setLoading(false);
+      const url =
+        'https://restcountries.com/v3.1/all' +
+        '?fields=name,capital,flags,population,region,subregion,languages,currencies,cca3,cca2,area';
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error('Erro ao buscar países');
       }
-    }
 
+      const data = await response.json();
+
+      const lista = data
+        .filter(pais => pais.name?.common)
+        .sort((a, b) =>
+          a.name.common.localeCompare(
+            b.name.common,
+            'pt-BR'
+          )
+        );
+
+      setPaises(lista);
+
+    } catch (error) {
+      console.error('Erro REST Countries:', error);
+      setErroPaises(true);
+
+    } finally {
+      setLoadingPaises(false);
+    }
+  }
+
+  // CARREGAR AS APIS
+
+  useEffect(() => {
     carregarNoticias();
-    carregarNoticias();
+    carregarPaises();
   }, []);
+
+  // PESQUISAR PAÍSES
+
+  const paisesFiltrados = paises.filter((pais) => {
+    const nome = pais.name?.common || '';
+    const nomeNormalizado = nome
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    const buscaNormalizada = busca
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+    return nomeNormalizado.includes(buscaNormalizada);
+  });
+
+  // FORMATAÇÃO DA POPULAÇÃO
+
+  function formatarPopulacao(valor) {
+    return Number(valor || 0).toLocaleString('pt-BR');
+  }
+
+  // ABERTURA SEGURA DE LINKS
+
+  async function abrirLink(url) {
+    if (!url) return;
+
+    try {
+      const podeAbrir = await Linking.canOpenURL(url);
+      if (podeAbrir) {
+        await Linking.openURL(url);
+      } else {
+        console.warn('Não foi possível abrir o link:', url);
+      }
+    } catch (error) {
+      console.error('Erro ao abrir link:', error);
+    }
+  }
+
+  // INÍCIO DA INTERFACE
 
   return (
 
@@ -236,11 +327,11 @@ export default function Pagina3() {
       </Text>
 
       <Text style={styles.subtitle}>
-        Conheça os interesses, as alianças e os conflitos que influenciam as
-        decisões dos países e transformam o cenário internacional.
+        Conheça os interesses, as alianças e os conflitos que influenciam
+        as decisões dos países e transformam o cenário internacional.
       </Text>
 
-      {/* IMAGEM DE DESTAQUE */}
+      {/* IMAGEM */}
 
       <View style={styles.imageCard}>
 
@@ -263,10 +354,9 @@ export default function Pagina3() {
           </Text>
 
         </View>
-
       </View>
 
-      {/* SOBRE O TEMA */}
+      {/* SOBRE A GEOPOLÍTICA */}
 
       <Text style={styles.sectionTitle}>
         O que é Geopolítica?
@@ -286,9 +376,9 @@ export default function Pagina3() {
 
       <Text style={styles.paragraph}>
         Atualmente, países como Estados Unidos, China e Rússia possuem grande
-        influência nas decisões internacionais. Ao mesmo tempo, organizações e
-        grupos de países, como a ONU e os BRICS, também participam das
-        transformações mundiais.
+        influência nas decisões internacionais. Ao mesmo tempo, organizações
+        como a ONU e grupos como os BRICS também participam das transformações
+        mundiais.
       </Text>
 
       {/* NOTÍCIAS GDELT */}
@@ -304,25 +394,23 @@ export default function Pagina3() {
       {loading ? (
 
         <View style={styles.loaderContainer}>
-
-          <ActivityIndicator
-            size="large"
-            color="#D1AD69"
-          />
+          <ActivityIndicator size="large" color="#D1AD69" />
 
           <Text style={styles.loaderText}>
-            Carregando dados globais...
+            Carregando notícias...
           </Text>
-
         </View>
 
       ) : erroNews ? (
 
-        <View style={styles.newsCard}>
+        <TouchableOpacity
+          style={styles.newsCard}
+          onPress={carregarNoticias}
+        >
           <Text style={styles.newsTitle}>
-            Não foi possível carregar as notícias. Tente novamente mais tarde.
+            Não foi possível carregar as notícias. Toque para tentar novamente.
           </Text>
-        </View>
+        </TouchableOpacity>
 
       ) : news.length === 0 ? (
 
@@ -341,7 +429,7 @@ export default function Pagina3() {
             style={styles.newsCard}
             onPress={() => {
               if (item.url) {
-                Linking.openURL(item.url);
+                abrirLink(item.url);
               }
             }}
             disabled={!item.url}
@@ -372,12 +460,104 @@ export default function Pagina3() {
             </Text>
 
           </TouchableOpacity>
+        ))
+
+      )}
+
+      {/* PAÍSES DA REST COUNTRIES */}
+
+      <Text style={styles.sectionTitle}>
+        Explore os países
+      </Text>
+
+      <Text style={styles.paragraph}>
+        Consulte informações atualizadas de países do mundo inteiro.
+      </Text>
+
+      {/* CAMPO DE PESQUISA */}
+
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Pesquisar país..."
+        placeholderTextColor="#8796A1"
+        value={busca}
+        onChangeText={setBusca}
+      />
+
+      {/* CARREGAMENTO */}
+
+      {loadingPaises ? (
+
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#D1AD69" />
+
+          <Text style={styles.loaderText}>
+            Carregando países...
+          </Text>
+        </View>
+
+      ) : erroPaises ? (
+
+        <TouchableOpacity
+          style={styles.newsCard}
+          onPress={carregarPaises}
+        >
+          <Text style={styles.newsTitle}>
+            Erro ao carregar os países. Toque para tentar novamente.
+          </Text>
+        </TouchableOpacity>
+
+      ) : paisesFiltrados.length === 0 ? (
+
+        <View style={styles.newsCard}>
+          <Text style={styles.newsTitle}>
+            Nenhum país encontrado.
+          </Text>
+        </View>
+
+      ) : (
+
+        paisesFiltrados.map((pais) => (
+
+          <View
+            key={pais.cca3}
+            style={styles.countryCard}
+          >
+
+            <Image
+              source={{ uri: pais.flags?.png }}
+              style={styles.flagImage}
+              resizeMode="contain"
+            />
+
+            <View style={styles.countryInfo}>
+
+              <Text style={styles.countryName}>
+                {pais.translations?.por?.common ||
+                  pais.name.common}
+              </Text>
+
+              <Text style={styles.countryDetail}>
+                Capital: {pais.capital?.[0] || 'Não informada'}
+              </Text>
+
+              <Text style={styles.countryDetail}>
+                Continente: {pais.region || 'Não informado'}
+              </Text>
+
+              <Text style={styles.countryDetail}>
+                População: {formatarPopulacao(pais.population)}
+              </Text>
+
+            </View>
+
+          </View>
 
         ))
 
       )}
 
-      {/* MAPA OPENSTREETMAP */}
+      {/* MAPA MUNDIAL */}
 
       <Text style={styles.sectionTitle}>
         Mapa Geopolítico Mundial
@@ -385,24 +565,28 @@ export default function Pagina3() {
 
       <Text style={styles.paragraph}>
         Explore o cenário internacional por meio de um mapa interativo.
-        Visualize países, regiões e diferentes camadas geográficas.
       </Text>
 
       <View style={styles.mapCard}>
 
-        <WebView
-          originWhitelist={['*']}
-          source={{
-            html: mapaHTML
-          }}
-          javaScriptEnabled={true}
-          domStorageEnabled={true}
-          scrollEnabled={false}
-          style={styles.map}
-          onError={(event) => {
-            console.error('Erro no mapa:', event.nativeEvent);
-          }}
-        />
+        {Platform.OS === 'web' ? (
+          <View style={styles.webMapFallback}>
+            <Ionicons name="map-outline" size={42} color="#D1AD69" />
+            <Text style={styles.webMapText}>Abra o mapa interativo no aplicativo móvel.</Text>
+          </View>
+        ) : (
+          <WebView
+            originWhitelist={['*']}
+            source={{ html: mapaHTML }}
+            javaScriptEnabled={true}
+            domStorageEnabled={true}
+            scrollEnabled={false}
+            style={styles.map}
+            onError={(event) => {
+              console.error('Erro no mapa:', event.nativeEvent);
+            }}
+          />
+        )}
 
       </View>
 
@@ -410,7 +594,7 @@ export default function Pagina3() {
         Fonte cartográfica: OpenStreetMap contributors.
       </Text>
 
-      {/* PRINCIPAIS ELEMENTOS */}
+      {/* ELEMENTOS DA GEOPOLÍTICA */}
 
       <Text style={styles.sectionTitle}>
         Principais elementos da geopolítica
@@ -473,8 +657,8 @@ export default function Pagina3() {
 
         <Text style={styles.brazilDescription}>
           O Brasil possui importância estratégica na América Latina e no mundo.
-          Sua economia, seus recursos naturais, sua participação nos BRICS e sua
-          atuação diplomática contribuem para sua presença internacional.
+          Sua economia, seus recursos naturais, sua participação nos BRICS e
+          sua atuação diplomática contribuem para sua presença internacional.
         </Text>
 
       </View>
@@ -490,8 +674,8 @@ export default function Pagina3() {
         />
 
         <Text style={styles.quote}>
-          "Compreender a geopolítica é entender que as decisões de um país
-          podem transformar a realidade de todo o planeta."
+          Compreender a geopolítica é entender que as decisões de um país
+          podem transformar a realidade de todo o planeta.
         </Text>
 
       </View>
@@ -508,9 +692,6 @@ export default function Pagina3() {
 
 }
 
-/**
- * ESTILIZAÇÃO
- */
 const styles = StyleSheet.create({
 
   container: {
@@ -647,6 +828,54 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
 
+  searchInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5EAEE',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 13,
+    color: '#193447',
+    marginBottom: 15,
+  },
+
+  countryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E5EAEE',
+    padding: 14,
+    marginBottom: 11,
+    gap: 13,
+  },
+
+  flagImage: {
+    width: 75,
+    height: 52,
+    borderRadius: 6,
+    backgroundColor: '#F3F6F8',
+  },
+
+  countryInfo: {
+    flex: 1,
+  },
+
+  countryName: {
+    color: '#193447',
+    fontSize: 15,
+    fontWeight: '900',
+    marginBottom: 5,
+  },
+
+  countryDetail: {
+    color: '#61727F',
+    fontSize: 11,
+    marginTop: 3,
+  },
+
   mapCard: {
     height: 380,
     borderRadius: 18,
@@ -764,6 +993,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 27,
     letterSpacing: 1,
+  },
+
+  webMapFallback: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 25,
+  },
+
+  webMapText: {
+    color: '#61727F',
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+    marginTop: 10,
   },
 
 });
