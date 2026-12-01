@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-
 import {
   View,
   Text,
@@ -11,12 +10,13 @@ import {
   TouchableOpacity,
   TextInput,
 } from 'react-native';
-
 import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 
+// =====================================
 // ELEMENTOS DA GEOPOLÍTICA
+// =====================================
 
 const valores = [
   {
@@ -45,38 +45,40 @@ const valores = [
   },
 ];
 
+// =====================================
 // MAPA MUNDIAL
+// =====================================
 
 const mapaHTML = `
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
 
-  <link rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
 
-    #map {
-      width: 100%;
-      height: 100%;
-    }
+#map {
+  width: 100%;
+  height: 100%;
+}
 
-    .leaflet-popup-content-wrapper {
-      border-radius: 10px;
-    }
-  </style>
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+}
+</style>
 </head>
 
 <body>
@@ -87,79 +89,79 @@ const mapaHTML = `
 
 <script>
 
-  const map = L.map('map', {
-    zoomControl: true,
-    worldCopyJump: true
-  }).setView([0, 0], 2);
+const map = L.map('map', {
+  zoomControl: true,
+  worldCopyJump: true
+}).setView([0, 0], 2);
 
-  const padrao = L.tileLayer(
-    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
-    }
-  );
+const padrao = L.tileLayer(
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }
+);
 
-  const ciclista = L.tileLayer(
-    'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
-    {
-      maxZoom: 20,
-      attribution: '&copy; CyclOSM'
-    }
-  );
+const ciclista = L.tileLayer(
+  'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
+  {
+    maxZoom: 20,
+    attribution: '&copy; CyclOSM'
+  }
+);
 
-  const humanitaria = L.tileLayer(
-    'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
-    {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap HOT'
-    }
-  );
+const humanitaria = L.tileLayer(
+  'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+  {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap HOT'
+  }
+);
 
-  padrao.addTo(map);
+padrao.addTo(map);
 
-  L.control.layers({
-    'Padrão': padrao,
-    'Ciclístico': ciclista,
-    'Humanitário': humanitaria
-  }).addTo(map);
+L.control.layers({
+  'Padrão': padrao,
+  'Ciclístico': ciclista,
+  'Humanitário': humanitaria
+}).addTo(map);
 
-  const paises = [
-    {
-      nome: 'Brasil',
-      coordenadas: [-14.235, -51.925]
-    },
-    {
-      nome: 'Estados Unidos',
-      coordenadas: [37.0902, -95.7129]
-    },
-    {
-      nome: 'China',
-      coordenadas: [35.8617, 104.1954]
-    },
-    {
-      nome: 'Rússia',
-      coordenadas: [61.524, 105.3188]
-    },
-    {
-      nome: 'Reino Unido',
-      coordenadas: [55.3781, -3.436]
-    },
-    {
-      nome: 'Índia',
-      coordenadas: [20.5937, 78.9629]
-    }
-  ];
+const paises = [
+  {
+    nome: 'Brasil',
+    coordenadas: [-14.235, -51.925]
+  },
+  {
+    nome: 'Estados Unidos',
+    coordenadas: [37.0902, -95.7129]
+  },
+  {
+    nome: 'China',
+    coordenadas: [35.8617, 104.1954]
+  },
+  {
+    nome: 'Rússia',
+    coordenadas: [61.524, 105.3188]
+  },
+  {
+    nome: 'Reino Unido',
+    coordenadas: [55.3781, -3.436]
+  },
+  {
+    nome: 'Índia',
+    coordenadas: [20.5937, 78.9629]
+  }
+];
 
-  paises.forEach(function(pais) {
-    L.marker(pais.coordenadas)
-      .addTo(map)
-      .bindPopup('<b>' + pais.nome + '</b>');
-  });
+paises.forEach(function(pais) {
+  L.marker(pais.coordenadas)
+    .addTo(map)
+    .bindPopup('<b>' + pais.nome + '</b>');
+});
 
-  setTimeout(function() {
-    map.invalidateSize();
-  }, 300);
+setTimeout(function() {
+  map.invalidateSize();
+}, 500);
 
 </script>
 
@@ -167,146 +169,226 @@ const mapaHTML = `
 </html>
 `;
 
+// =====================================
+// COMPONENTE PRINCIPAL
+// =====================================
+
 export default function Pagina3() {
 
-  // ESTADOS DAS NOTÍCIAS
+  // NOTÍCIAS
 
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [erroNews, setErroNews] = useState(false);
 
-  // ESTADOS DOS PAÍSES
+  // PAÍSES
 
   const [paises, setPaises] = useState([]);
   const [loadingPaises, setLoadingPaises] = useState(true);
   const [erroPaises, setErroPaises] = useState(false);
 
+  // PESQUISA
+
   const [busca, setBusca] = useState('');
 
-  // BUSCAR NOTÍCIAS GDELT
+  // =====================================
+  // CARREGAR NOTÍCIAS GDELT
+  // =====================================
 
   async function carregarNoticias() {
+
     try {
+
       setLoading(true);
       setErroNews(false);
 
+      const query = encodeURIComponent(
+        'geopolitics OR "international relations" OR "global conflict"'
+      );
+
       const url =
         'https://api.gdeltproject.org/api/v2/doc/doc' +
-        '?query=' + encodeURIComponent('geopolitics OR international relations OR global conflict') +
+        `?query=${query}` +
         '&mode=ArtList' +
         '&format=json' +
         '&maxrecords=15' +
-        '&sort=HybridRel';
+        '&sort=DateDesc' +
+        '&timespan=7d';
 
       const response = await fetch(url);
 
       if (!response.ok) {
-        throw new Error('Erro ao buscar notícias');
+        throw new Error(
+          `Erro GDELT: HTTP ${response.status}`
+        );
       }
 
       const data = await response.json();
 
+      if (!Array.isArray(data.articles)) {
+        throw new Error(
+          'Resposta inválida da API GDELT'
+        );
+      }
+
       setNews(
-        Array.isArray(data.articles)
-          ? data.articles
-          : []
+        data.articles.filter(item => item.title)
       );
 
     } catch (error) {
-      console.error('Erro GDELT:', error);
+
+      console.error('Erro ao carregar notícias:', error);
+
       setErroNews(true);
 
     } finally {
+
       setLoading(false);
+
     }
   }
 
-  // BUSCAR PAÍSES REST COUNTRIES
+  // =====================================
+  // CARREGAR PAÍSES REST COUNTRIES
+  // =====================================
 
-  async function carregarPaises() {
+
+
+
+async function carregarPaises() {
+  try {
+    setLoadingPaises(true);
+    setErroPaises(false);
+
+    const url =
+      'https://restcountries.com/v3.1/all' +
+      '?fields=name,capital,flags,population,region,translations,cca3';
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`Erro HTTP ${response.status}`);
+    }
+
+    let data;
+
     try {
-      setLoadingPaises(true);
-      setErroPaises(false);
-
-      const url =
-        'https://restcountries.com/v3.1/all' +
-        '?fields=name,capital,flags,population,region,subregion,languages,currencies,cca3,cca2,area';
-
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error('Erro ao buscar países');
-      }
-
-      const data = await response.json();
-
-      const lista = data
-        .filter(pais => pais.name?.common)
-        .sort((a, b) =>
-          a.name.common.localeCompare(
-            b.name.common,
-            'pt-BR'
-          )
-        );
-
-      setPaises(lista);
-
+      data = await response.json();
     } catch (error) {
-      console.error('Erro REST Countries:', error);
-      setErroPaises(true);
-
-    } finally {
-      setLoadingPaises(false);
+      throw new Error('A resposta da API não contém JSON válido');
     }
-  }
 
-  // CARREGAR AS APIS
+    if (!Array.isArray(data)) {
+      throw new Error('A API não retornou uma lista de países');
+    }
+
+    const lista = data
+      .filter((pais) => pais?.name?.common)
+      .sort((a, b) =>
+        (a.translations?.por?.common || a.name.common).localeCompare(
+          b.translations?.por?.common || b.name.common,
+          'pt-BR'
+        )
+      );
+
+    if (lista.length === 0) {
+      throw new Error('Nenhum país válido foi encontrado');
+    }
+
+    setPaises(lista);
+  } catch (error) {
+    console.error('Erro ao carregar países:', error);
+    setPaises([]);
+    setErroPaises(true);
+  } finally {
+    setLoadingPaises(false);
+  }
+}
+
+
+
+  // =====================================
+  // CARREGAMENTO INICIAL
+  // =====================================
 
   useEffect(() => {
+
     carregarNoticias();
     carregarPaises();
+
   }, []);
 
-  // PESQUISAR PAÍSES
+  // =====================================
+  // NORMALIZAR TEXTO
+  // =====================================
 
-  const paisesFiltrados = paises.filter((pais) => {
-    const nome = pais.name?.common || '';
-    const nomeNormalizado = nome
+  function normalizarTexto(texto) {
+
+    return String(texto || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-    const buscaNormalizada = busca
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
+      .toLowerCase()
+      .trim();
 
-    return nomeNormalizado.includes(buscaNormalizada);
-  });
-
-  // FORMATAÇÃO DA POPULAÇÃO
-
-  function formatarPopulacao(valor) {
-    return Number(valor || 0).toLocaleString('pt-BR');
   }
 
-  // ABERTURA SEGURA DE LINKS
+  // =====================================
+  // FILTRAR PAÍSES
+  // =====================================
+
+  const paisesFiltrados = paises.filter(pais => {
+
+    const nomePortugues =
+      pais.translations?.por?.common ||
+      pais.name?.common ||
+      '';
+
+    const nomeOriginal = pais.name?.common || '';
+
+    return (
+      normalizarTexto(nomePortugues).includes(
+        normalizarTexto(busca)
+      ) ||
+      normalizarTexto(nomeOriginal).includes(
+        normalizarTexto(busca)
+      )
+    );
+
+  });
+
+  // =====================================
+  // FORMATAR POPULAÇÃO
+  // =====================================
+
+  function formatarPopulacao(valor) {
+
+    return Number(valor || 0).toLocaleString('pt-BR');
+
+  }
+
+  // =====================================
+  // ABRIR LINKS
+  // =====================================
 
   async function abrirLink(url) {
+
     if (!url) return;
 
     try {
-      const podeAbrir = await Linking.canOpenURL(url);
-      if (podeAbrir) {
-        await Linking.openURL(url);
-      } else {
-        console.warn('Não foi possível abrir o link:', url);
-      }
+
+      await Linking.openURL(url);
+
     } catch (error) {
+
       console.error('Erro ao abrir link:', error);
+
     }
+
   }
 
-  // INÍCIO DA INTERFACE
+  // =====================================
+  // INTERFACE
+  // =====================================
 
   return (
 
@@ -354,6 +436,7 @@ export default function Pagina3() {
           </Text>
 
         </View>
+
       </View>
 
       {/* SOBRE A GEOPOLÍTICA */}
@@ -394,11 +477,16 @@ export default function Pagina3() {
       {loading ? (
 
         <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color="#D1AD69" />
+
+          <ActivityIndicator
+            size="large"
+            color="#D1AD69"
+          />
 
           <Text style={styles.loaderText}>
             Carregando notícias...
           </Text>
+
         </View>
 
       ) : erroNews ? (
@@ -407,17 +495,28 @@ export default function Pagina3() {
           style={styles.newsCard}
           onPress={carregarNoticias}
         >
+
+          <Ionicons
+            name="refresh-circle-outline"
+            size={25}
+            color="#D1AD69"
+          />
+
           <Text style={styles.newsTitle}>
-            Não foi possível carregar as notícias. Toque para tentar novamente.
+            Não foi possível carregar as notícias.
+            Toque aqui para tentar novamente.
           </Text>
+
         </TouchableOpacity>
 
       ) : news.length === 0 ? (
 
         <View style={styles.newsCard}>
+
           <Text style={styles.newsTitle}>
             Nenhuma notícia encontrada no momento.
           </Text>
+
         </View>
 
       ) : (
@@ -427,11 +526,7 @@ export default function Pagina3() {
           <TouchableOpacity
             key={item.url || index}
             style={styles.newsCard}
-            onPress={() => {
-              if (item.url) {
-                abrirLink(item.url);
-              }
-            }}
+            onPress={() => abrirLink(item.url)}
             disabled={!item.url}
           >
 
@@ -460,11 +555,12 @@ export default function Pagina3() {
             </Text>
 
           </TouchableOpacity>
+
         ))
 
       )}
 
-      {/* PAÍSES DA REST COUNTRIES */}
+      {/* PAÍSES */}
 
       <Text style={styles.sectionTitle}>
         Explore os países
@@ -474,7 +570,7 @@ export default function Pagina3() {
         Consulte informações atualizadas de países do mundo inteiro.
       </Text>
 
-      {/* CAMPO DE PESQUISA */}
+      {/* PESQUISA */}
 
       <TextInput
         style={styles.searchInput}
@@ -482,18 +578,24 @@ export default function Pagina3() {
         placeholderTextColor="#8796A1"
         value={busca}
         onChangeText={setBusca}
+        autoCapitalize="words"
       />
 
-      {/* CARREGAMENTO */}
+      {/* CARREGAMENTO DOS PAÍSES */}
 
       {loadingPaises ? (
 
         <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color="#D1AD69" />
+
+          <ActivityIndicator
+            size="large"
+            color="#D1AD69"
+          />
 
           <Text style={styles.loaderText}>
             Carregando países...
           </Text>
+
         </View>
 
       ) : erroPaises ? (
@@ -502,17 +604,28 @@ export default function Pagina3() {
           style={styles.newsCard}
           onPress={carregarPaises}
         >
+
+          <Ionicons
+            name="refresh-circle-outline"
+            size={25}
+            color="#D1AD69"
+          />
+
           <Text style={styles.newsTitle}>
-            Erro ao carregar os países. Toque para tentar novamente.
+            Erro ao carregar os países.
+            Toque aqui para tentar novamente.
           </Text>
+
         </TouchableOpacity>
 
       ) : paisesFiltrados.length === 0 ? (
 
         <View style={styles.newsCard}>
+
           <Text style={styles.newsTitle}>
             Nenhum país encontrado.
           </Text>
+
         </View>
 
       ) : (
@@ -524,17 +637,34 @@ export default function Pagina3() {
             style={styles.countryCard}
           >
 
-            <Image
-              source={{ uri: pais.flags?.png }}
-              style={styles.flagImage}
-              resizeMode="contain"
-            />
+            {pais.flags?.png ? (
+
+              <Image
+                source={{ uri: pais.flags.png }}
+                style={styles.flagImage}
+                resizeMode="contain"
+              />
+
+            ) : (
+
+              <View style={styles.flagFallback}>
+
+                <Ionicons
+                  name="flag-outline"
+                  size={25}
+                  color="#D1AD69"
+                />
+
+              </View>
+
+            )}
 
             <View style={styles.countryInfo}>
 
               <Text style={styles.countryName}>
                 {pais.translations?.por?.common ||
-                  pais.name.common}
+                  pais.name?.common ||
+                  'País sem nome'}
               </Text>
 
               <Text style={styles.countryDetail}>
@@ -556,7 +686,7 @@ export default function Pagina3() {
         ))
 
       )}
-
+      
       {/* MAPA MUNDIAL */}
 
       <Text style={styles.sectionTitle}>
@@ -570,11 +700,23 @@ export default function Pagina3() {
       <View style={styles.mapCard}>
 
         {Platform.OS === 'web' ? (
+
           <View style={styles.webMapFallback}>
-            <Ionicons name="map-outline" size={42} color="#D1AD69" />
-            <Text style={styles.webMapText}>Abra o mapa interativo no aplicativo móvel.</Text>
+
+            <Ionicons
+              name="map-outline"
+              size={42}
+              color="#D1AD69"
+            />
+
+            <Text style={styles.webMapText}>
+              Abra o mapa interativo no aplicativo móvel.
+            </Text>
+
           </View>
+
         ) : (
+
           <WebView
             originWhitelist={['*']}
             source={{ html: mapaHTML }}
@@ -583,9 +725,13 @@ export default function Pagina3() {
             scrollEnabled={false}
             style={styles.map}
             onError={(event) => {
-              console.error('Erro no mapa:', event.nativeEvent);
+              console.error(
+                'Erro no mapa:',
+                event.nativeEvent
+              );
             }}
           />
+
         )}
 
       </View>
@@ -693,25 +839,21 @@ export default function Pagina3() {
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
     backgroundColor: '#F3F6F8',
   },
-
   content: {
-    padding: 23,
+    paddingHorizontal: 23,
     paddingTop: 62,
     paddingBottom: 45,
   },
-
   eyebrow: {
     color: '#B08B4E',
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 2,
   },
-
   title: {
     color: '#193447',
     fontSize: 31,
@@ -719,14 +861,12 @@ const styles = StyleSheet.create({
     lineHeight: 39,
     marginTop: 12,
   },
-
   subtitle: {
     color: '#61727F',
     fontSize: 14,
     lineHeight: 23,
     marginTop: 12,
   },
-
   imageCard: {
     height: 225,
     borderRadius: 20,
@@ -734,27 +874,23 @@ const styles = StyleSheet.create({
     marginVertical: 27,
     backgroundColor: '#193D50',
   },
-
   image: {
     width: '100%',
     height: '100%',
     position: 'absolute',
   },
-
   imageOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
     padding: 20,
     backgroundColor: 'rgba(12, 35, 53, 0.64)',
   },
-
   imageLabel: {
     color: '#E3C58C',
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 1.8,
   },
-
   imageTitle: {
     color: '#FFFFFF',
     fontSize: 22,
@@ -762,7 +898,6 @@ const styles = StyleSheet.create({
     lineHeight: 29,
     marginTop: 9,
   },
-
   sectionTitle: {
     color: '#193447',
     fontSize: 21,
@@ -770,7 +905,6 @@ const styles = StyleSheet.create({
     marginBottom: 13,
     marginTop: 13,
   },
-
   paragraph: {
     color: '#61727F',
     fontSize: 13,
@@ -778,19 +912,16 @@ const styles = StyleSheet.create({
     textAlign: 'justify',
     marginBottom: 13,
   },
-
   loaderContainer: {
     padding: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   loaderText: {
     color: '#61727F',
     fontSize: 12,
     marginTop: 8,
   },
-
   newsCard: {
     backgroundColor: '#FFFFFF',
     padding: 15,
@@ -799,35 +930,31 @@ const styles = StyleSheet.create({
     borderColor: '#E5EAEE',
     marginBottom: 11,
   },
-
   newsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    columnGap: 8,
     marginBottom: 6,
   },
-
   newsDomain: {
+    flex: 1,
     color: '#B08B4E',
     fontSize: 11,
     fontWeight: 'bold',
     textTransform: 'uppercase',
   },
-
   newsTitle: {
     color: '#193447',
     fontSize: 13,
     fontWeight: '600',
     lineHeight: 18,
   },
-
   newsDate: {
     color: '#8796A1',
     fontSize: 10,
     marginTop: 6,
     textAlign: 'right',
   },
-
   searchInput: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
@@ -839,7 +966,6 @@ const styles = StyleSheet.create({
     color: '#193447',
     marginBottom: 15,
   },
-
   countryCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -849,33 +975,36 @@ const styles = StyleSheet.create({
     borderColor: '#E5EAEE',
     padding: 14,
     marginBottom: 11,
-    gap: 13,
+    columnGap: 13,
   },
-
   flagImage: {
     width: 75,
     height: 52,
     borderRadius: 6,
     backgroundColor: '#F3F6F8',
   },
-
+  flagFallback: {
+    width: 75,
+    height: 52,
+    borderRadius: 6,
+    backgroundColor: '#E8EEF2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   countryInfo: {
     flex: 1,
   },
-
   countryName: {
     color: '#193447',
     fontSize: 15,
     fontWeight: '900',
     marginBottom: 5,
   },
-
   countryDetail: {
     color: '#61727F',
     fontSize: 11,
     marginTop: 3,
   },
-
   mapCard: {
     height: 380,
     borderRadius: 18,
@@ -885,22 +1014,19 @@ const styles = StyleSheet.create({
     borderColor: '#E5EAEE',
     marginBottom: 10,
   },
-
   map: {
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-
   mapCaption: {
     color: '#8796A1',
     fontSize: 10,
     marginBottom: 17,
   },
-
   valueCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
+    columnGap: 13,
     padding: 15,
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
@@ -908,7 +1034,6 @@ const styles = StyleSheet.create({
     borderColor: '#E5EAEE',
     marginBottom: 11,
   },
-
   valueIcon: {
     width: 47,
     height: 47,
@@ -917,58 +1042,49 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   valueContent: {
     flex: 1,
   },
-
   valueTitle: {
     color: '#193447',
     fontSize: 14,
     fontWeight: 'bold',
   },
-
   valueDescription: {
     color: '#7A8993',
     fontSize: 11,
     lineHeight: 18,
     marginTop: 5,
   },
-
   brazilCard: {
     backgroundColor: '#193D50',
     padding: 20,
     borderRadius: 18,
     marginTop: 20,
   },
-
   brazilHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    columnGap: 10,
   },
-
   brazilLabel: {
     color: '#D1AD69',
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 1.5,
   },
-
   brazilTitle: {
     color: '#FFFFFF',
     fontSize: 21,
     fontWeight: '900',
     marginTop: 13,
   },
-
   brazilDescription: {
     color: '#D5E1E8',
     fontSize: 12,
     lineHeight: 21,
     marginTop: 9,
   },
-
   quoteCard: {
     backgroundColor: '#E7EDF1',
     padding: 23,
@@ -976,7 +1092,6 @@ const styles = StyleSheet.create({
     marginTop: 20,
     alignItems: 'center',
   },
-
   quote: {
     color: '#193447',
     fontSize: 15,
@@ -986,7 +1101,6 @@ const styles = StyleSheet.create({
     marginTop: 13,
     fontWeight: '600',
   },
-
   footer: {
     color: '#8796A1',
     fontSize: 9,
@@ -994,14 +1108,12 @@ const styles = StyleSheet.create({
     marginTop: 27,
     letterSpacing: 1,
   },
-
   webMapFallback: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 25,
   },
-
   webMapText: {
     color: '#61727F',
     fontSize: 13,
@@ -1009,5 +1121,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 10,
   },
-
 });
+

@@ -482,7 +482,7 @@ export default function Pagina2() {
           ]}
           onPress={() =>
             router.push({
-              pathname: '/pagina5',
+              pathname: '/pagina3',
               params: {
                 pais: 'Política externa do Brasil',
               },
