@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -175,6 +175,7 @@ setTimeout(function() {
 
 export default function Pagina3() {
 
+
   // NOTÍCIAS
 
   const [news, setNews] = useState([]);
@@ -195,58 +196,147 @@ export default function Pagina3() {
   // CARREGAR NOTÍCIAS GDELT
   // =====================================
 
-  async function carregarNoticias() {
+ 
+// =====================================
+// CARREGAR NOTÍCIAS GDELT
+// COM PROTEÇÃO CONTRA HTTP 429
+// =====================================
 
-    try {
+async function carregarNoticias() {
 
-      setLoading(true);
-      setErroNews(false);
+  // Impede requisições simultâneas
+  if (requisicaoNoticias.current) {
+    return;
+  }
 
-      const query = encodeURIComponent(
-        'geopolitics OR "international relations" OR "global conflict"'
-      );
+  requisicaoNoticias.current = true;
 
-      const url =
-        'https://api.gdeltproject.org/api/v2/doc/doc' +
-        `?query=${query}` +
-        '&mode=ArtList' +
-        '&format=json' +
-        '&maxrecords=15' +
-        '&sort=DateDesc' +
-        '&timespan=7d';
+  setLoading(true);
+  setErroNews(false);
 
-      const response = await fetch(url);
+  const esperar = (ms) =>
+    new Promise(resolve => setTimeout(resolve, ms));
 
-      if (!response.ok) {
-        throw new Error(
-          `Erro GDELT: HTTP ${response.status}`
+  try {
+
+    const query = encodeURIComponent(
+      'geopolitics OR "international relations" OR "global conflict"'
+    );
+
+    const url =
+      'https://api.gdeltproject.org/api/v2/doc/doc' +
+      `?query=${query}` +
+      '&mode=ArtList' +
+      '&format=json' +
+      '&maxrecords=10' +
+      '&sort=DateDesc' +
+      '&timespan=7d';
+
+    let respostaValida = false;
+
+    // Até 3 tentativas
+    for (let tentativa = 1; tentativa <= 3; tentativa++) {
+
+      try {
+
+        const response = await fetch(url);
+
+        // Limitação de requisições
+        if (response.status === 429) {
+
+          if (tentativa === 3) {
+            throw new Error(
+              'GDELT limitou as requisições. Tente novamente mais tarde.'
+            );
+          }
+
+          const retryAfter = response.headers.get('Retry-After');
+
+          let tempoEspera = 5000 * Math.pow(2, tentativa - 1);
+
+          if (retryAfter) {
+            const segundos = Number(retryAfter);
+
+            if (Number.isFinite(segundos) && segundos > 0) {
+              tempoEspera = segundos * 1000;
+            } else {
+              const dataEspera = Date.parse(retryAfter);
+
+              if (Number.isFinite(dataEspera)) {
+                tempoEspera = Math.max(1000, dataEspera - Date.now());
+              }
+            }
+          }
+
+          console.log(
+            `GDELT HTTP 429. Tentativa ${tentativa}. Aguardando ${tempoEspera / 1000} segundos.`
+          );
+
+          await esperar(tempoEspera);
+
+          continue;
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            `Erro GDELT: HTTP ${response.status}`
+          );
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.articles)) {
+          throw new Error(
+            'Resposta inválida da API GDELT'
+          );
+        }
+
+        const noticias = data.articles.filter(
+          item => item.title && item.url
         );
+
+        setNews(noticias);
+
+        respostaValida = true;
+
+        break;
+
+      } catch (error) {
+
+        // Erros diferentes de 429 não precisam ser repetidos
+        if (
+          !String(error.message).includes('429') ||
+          tentativa === 3
+        ) {
+          throw error;
+        }
+
       }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data.articles)) {
-        throw new Error(
-          'Resposta inválida da API GDELT'
-        );
-      }
-
-      setNews(
-        data.articles.filter(item => item.title)
-      );
-
-    } catch (error) {
-
-      console.error('Erro ao carregar notícias:', error);
-
-      setErroNews(true);
-
-    } finally {
-
-      setLoading(false);
 
     }
+
+    if (!respostaValida) {
+      throw new Error('Não foi possível carregar as notícias.');
+    }
+
+  } catch (error) {
+
+    console.error(
+      'Erro ao carregar notícias:',
+      error
+    );
+
+    setErroNews(true);
+
+  } finally {
+
+    setLoading(false);
+
+    requisicaoNoticias.current = false;
+
   }
+}
+
 
   // =====================================
   // CARREGAR PAÍSES REST COUNTRIES
@@ -837,7 +927,7 @@ async function carregarPaises() {
   );
 
 }
-
+const requisicaoNoticias = useRef(false);
 const styles = StyleSheet.create({
   container: {
     flex: 1,
